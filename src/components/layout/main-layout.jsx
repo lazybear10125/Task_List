@@ -10,11 +10,15 @@ import Sidebar from "../sidebar/sidebar";
 const MainLayout = () => {
   const {
     groups,
+    tags,
+    t,
     showGroupModal,
     showTaskModal,
     editGroup,
     editTask,
     defaultStatus,
+    taskModalDefaults,
+    handleAddTag,
     handleCloseGroupModal,
     handleSaveGroup,
     handleCloseTaskModal,
@@ -36,7 +40,7 @@ const MainLayout = () => {
       <Modal
         isOpen={showGroupModal}
         onClose={handleCloseGroupModal}
-        title={editGroup ? "Edit Group" : "Add Group"}
+        title={editGroup ? t("editGroup") : t("addGroup")}
       >
         <GroupForm
           groups={groups}
@@ -49,12 +53,16 @@ const MainLayout = () => {
       <Modal
         isOpen={showTaskModal}
         onClose={handleCloseTaskModal}
-        title={editTask ? "Edit Task" : "Add Task"}
+        title={editTask ? t("editTask") : t("addTask")}
+        maxWidthClass="max-w-xl"
       >
         <TaskForm
           groups={groups}
+          tags={tags}
           defaultStatus={defaultStatus}
+          defaultValuesOverride={taskModalDefaults}
           taskToEdit={editTask}
+          onCreateTag={handleAddTag}
           onClose={handleCloseTaskModal}
           onSaveTask={handleSaveTask}
         />

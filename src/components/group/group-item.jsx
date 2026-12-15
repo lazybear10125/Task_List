@@ -1,3 +1,4 @@
+import { useOptionalTodoContext } from "../../context/TodoContext";
 import GroupMenu from "./group-menu";
 import TaskList from "./task/task-list";
 
@@ -11,9 +12,14 @@ const GroupItem = ({
   onDeleteTask,
   onEditTask,
 }) => {
+  const todoCtx = useOptionalTodoContext();
+  const isGroupMutating = todoCtx?.isMutating?.(`group:${group.id}`) ?? false;
+
   return (
     <div
       id={`group-${group.id}`}
+      data-mutating={isGroupMutating ? "true" : undefined}
+      aria-busy={isGroupMutating || undefined}
       className="bg-[#f8fafc] w-full min-w-0 border border-[#e2e8f0] rounded-xl p-4 flex flex-col"
     >
       <div className="flex justify-between items-center pb-3">

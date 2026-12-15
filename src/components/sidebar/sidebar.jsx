@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 
+import { ROUTE_LABEL_KEYS } from "../../constants/i18n";
 import {
   APP_ROUTES,
   SETTINGS_NAV_ITEM,
@@ -43,6 +44,10 @@ const SidebarContent = ({
   const location = useLocation();
   const {
     groups,
+    tags,
+    customFilters,
+    settings,
+    t,
     selectedGroupId,
     selectGroup,
     clearSelectedGroup,
@@ -53,7 +58,14 @@ const SidebarContent = ({
 
   const [hoveredTooltip, setHoveredTooltip] = useState(null);
 
-  const counts = useMemo(() => getSidebarCounts(groups), [groups]);
+  const counts = useMemo(
+    () =>
+      getSidebarCounts(groups, {
+        tags: tags.length,
+        filters: customFilters.length,
+      }),
+    [groups, tags.length, customFilters.length],
+  );
 
   const showTooltip = (event, label) => {
     if (!collapsed || isMobile) return;
@@ -103,15 +115,18 @@ const SidebarContent = ({
             }}
             className="flex items-center gap-2.5 text-slate-900 no-underline min-w-0"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+            <span
+              data-accent-bg="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs"
+            >
               <CheckSquare className="h-4 w-4" />
             </span>
             <div className="min-w-0">
               <p className="m-0 truncate text-sm font-bold tracking-tight text-slate-900">
-                Task_Todo
+                {settings.appName || "Task_Todo"}
               </p>
               <p className="m-0 truncate text-[11px] text-slate-500">
-                Personal Workspace
+                {t("personalWorkspace")}
               </p>
             </div>
           </NavLink>
@@ -121,7 +136,7 @@ const SidebarContent = ({
           <button
             type="button"
             onClick={onCloseMobile}
-            aria-label="Close sidebar"
+            aria-label={t("closeSidebar")}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer transition-colors border-0 bg-transparent"
           >
             <X className="h-5 w-5" />
@@ -134,11 +149,14 @@ const SidebarContent = ({
               toggleSidebarCollapsed();
             }}
             onMouseEnter={(e) =>
-              showTooltip(e, collapsed ? "Expand sidebar" : "Collapse sidebar")
+              showTooltip(
+                e,
+                collapsed ? t("expandSidebar") : t("collapseSidebar"),
+              )
             }
             onMouseLeave={hideTooltip}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
+            title={collapsed ? t("expandSidebar") : t("collapseSidebar")}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer transition-colors border-0 bg-transparent"
           >
             {collapsed ? (
@@ -159,9 +177,9 @@ const SidebarContent = ({
         <NavLink
           to={APP_ROUTES.SETTINGS}
           onClick={() => onNavigate?.()}
-          onMouseEnter={(e) => showTooltip(e, "Workspace Profile")}
+          onMouseEnter={(e) => showTooltip(e, t("workspaceProfile"))}
           onMouseLeave={hideTooltip}
-          aria-label="Workspace Profile"
+          aria-label={t("workspaceProfile")}
           className={`flex items-center gap-2.5 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 transition-colors no-underline ${
             collapsed && !isMobile ? "justify-center" : ""
           }`}
@@ -172,10 +190,13 @@ const SidebarContent = ({
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
               <p className="m-0 truncate text-xs font-semibold text-slate-800">
-                My Workspace
+                {t("myWorkspace")}
               </p>
               <p className="m-0 truncate text-[11px] text-slate-500">
-                {counts.groups} lists · {counts.allTasks} tasks
+                {t("workspaceSummary", {
+                  groups: counts.groups,
+                  tasks: counts.allTasks,
+                })}
               </p>
             </div>
           )}
@@ -191,13 +212,16 @@ const SidebarContent = ({
           <div key={section.id} className="space-y-1">
             {(!collapsed || isMobile) && (
               <p className="m-0 px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                {section.label}
+                {t(section.id) || section.label}
               </p>
             )}
 
             {section.items.map((item) => {
               const Icon = item.icon;
               const badgeCount = item.countKey ? counts[item.countKey] : null;
+              const itemLabel = ROUTE_LABEL_KEYS[item.path]
+                ? t(ROUTE_LABEL_KEYS[item.path])
+                : item.label;
 
               return (
                 <NavLink
@@ -209,10 +233,10 @@ const SidebarContent = ({
                     }
                     onNavigate?.();
                   }}
-                  onMouseEnter={(e) => showTooltip(e, item.label)}
+                  onMouseEnter={(e) => showTooltip(e, itemLabel)}
                   onMouseLeave={hideTooltip}
-                  title={collapsed && !isMobile ? item.label : undefined}
-                  aria-label={item.label}
+                  title={collapsed && !isMobile ? itemLabel : undefined}
+                  aria-label={itemLabel}
                   className={({ isActive }) =>
                     `group flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors no-underline ${
                       collapsed && !isMobile
@@ -227,7 +251,10 @@ const SidebarContent = ({
                 >
                   {({ isActive }) => (
                     <>
-                      <span className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        data-accent-active={isActive ? "true" : undefined}
+                        className="flex items-center gap-2.5 min-w-0 rounded-md"
+                      >
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
                             isActive
@@ -236,7 +263,7 @@ const SidebarContent = ({
                           }`}
                         />
                         {(!collapsed || isMobile) && (
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate">{itemLabel}</span>
                         )}
                       </span>
 
@@ -263,13 +290,13 @@ const SidebarContent = ({
                 {!collapsed || isMobile ? (
                   <div className="flex items-center justify-between px-2.5 pb-1">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Lists ({groups.length})
+                      {t("lists")} ({groups.length})
                     </span>
                     <button
                       type="button"
                       onClick={handleAddGroupClick}
-                      aria-label="Add Group"
-                      title="Add Group"
+                      aria-label={t("addGroup")}
+                      title={t("addGroup")}
                       className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-blue-600 cursor-pointer transition-colors border-0 bg-transparent"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -280,10 +307,10 @@ const SidebarContent = ({
                     <button
                       type="button"
                       onClick={handleAddGroupClick}
-                      onMouseEnter={(e) => showTooltip(e, "Add Group")}
+                      onMouseEnter={(e) => showTooltip(e, t("addGroup"))}
                       onMouseLeave={hideTooltip}
-                      aria-label="Add Group"
-                      title="Add Group"
+                      aria-label={t("addGroup")}
+                      title={t("addGroup")}
                       className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer transition-colors border-0 bg-transparent"
                     >
                       <Plus className="h-4 w-4" />
@@ -294,7 +321,7 @@ const SidebarContent = ({
                 {groups.length === 0 ? (
                   (!collapsed || isMobile) && (
                     <p className="m-0 px-2.5 py-2 text-xs text-slate-400">
-                      No groups yet
+                      {t("noGroupsYet")}
                     </p>
                   )
                 ) : (
@@ -369,25 +396,25 @@ const SidebarContent = ({
         <button
           type="button"
           onClick={handleResetClick}
-          onMouseEnter={(e) => showTooltip(e, "Reset Default Groups")}
+          onMouseEnter={(e) => showTooltip(e, t("resetDefaultGroups"))}
           onMouseLeave={hideTooltip}
-          title={collapsed && !isMobile ? "Reset Default Groups" : undefined}
+          title={collapsed && !isMobile ? t("resetDefaultGroups") : undefined}
           className={`w-full flex items-center rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition-colors border-0 bg-transparent ${
             collapsed && !isMobile ? "justify-center" : "gap-2.5 text-left"
           }`}
         >
           <RotateCcw className="h-4 w-4 shrink-0 text-slate-500" />
           {(!collapsed || isMobile) && (
-            <span className="truncate">Reset Default Groups</span>
+            <span className="truncate">{t("resetDefaultGroups")}</span>
           )}
         </button>
 
         <NavLink
           to={SETTINGS_NAV_ITEM.path}
           onClick={() => onNavigate?.()}
-          onMouseEnter={(e) => showTooltip(e, SETTINGS_NAV_ITEM.label)}
+          onMouseEnter={(e) => showTooltip(e, t("settings"))}
           onMouseLeave={hideTooltip}
-          title={collapsed && !isMobile ? SETTINGS_NAV_ITEM.label : undefined}
+          title={collapsed && !isMobile ? t("settings") : undefined}
           className={({ isActive }) =>
             `flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors no-underline ${
               collapsed && !isMobile ? "justify-center" : "gap-2.5"
@@ -406,7 +433,7 @@ const SidebarContent = ({
                 }`}
               />
               {(!collapsed || isMobile) && (
-                <span className="truncate">{SETTINGS_NAV_ITEM.label}</span>
+                <span className="truncate">{t("settings")}</span>
               )}
             </>
           )}

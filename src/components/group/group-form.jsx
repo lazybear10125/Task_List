@@ -2,19 +2,29 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import {
+  useOptionalTodoContext,
+  useTranslation,
+} from "../../context/TodoContext";
 import { createGroupSchema } from "../../schema";
 import { showErrorAlert, showInforAlert } from "../../sweetalert";
 import Button from "../button/button";
 
 const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) => {
+  const t = useTranslation();
+  const todoCtx = useOptionalTodoContext();
   const isEditMode = Boolean(groupToEdit);
+  const isSaving =
+    (isEditMode
+      ? todoCtx?.isActionPending?.(`todo:updateGroup:${groupToEdit.id}`)
+      : todoCtx?.isActionPending?.("todo:addGroup")) ?? false;
   const initialValues = {
     groupTitle: groupToEdit?.title || "",
   };
 
   const schema = useMemo(
-    () => createGroupSchema(groups, groupToEdit?.id),
-    [groups, groupToEdit?.id],
+    () => createGroupSchema(groups, groupToEdit?.id, t),
+    [groups, groupToEdit?.id, t],
   );
 
   const {
@@ -33,10 +43,10 @@ const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) =>
     onClose?.();
   };
 
-  const handleValidSubmit = ({ groupTitle }) => {
+  const handleValidSubmit = async ({ groupTitle }) => {
     if (!onSaveGroup) return;
 
-    const saved = onSaveGroup(
+    const saved = await onSaveGroup(
       isEditMode
         ? {
             id: groupToEdit.id,
@@ -58,19 +68,16 @@ const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) =>
     if (!groupError) return;
 
     if (!getValues("groupTitle")?.trim()) {
-      showInforAlert("Group name required!", "Please enter a group name!");
+      showInforAlert(t("valGroupRequired"), t("valGroupRequiredMsg"));
       return;
     }
 
     if (groupError.type === "custom") {
-      showErrorAlert(
-        "Group name already exists",
-        "This group name already exists",
-      );
+      showErrorAlert(t("valGroupDuplicate"), t("valGroupDuplicateMsg"));
       return;
     }
 
-    showErrorAlert("Invalid group name", groupError.message);
+    showErrorAlert(t("valGroupInvalid"), groupError.message);
   };
 
   const errorMessage = errors.groupTitle?.message?.trim();
@@ -86,7 +93,7 @@ const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) =>
           htmlFor="group-title"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Group Name <span className="text-[#ef4444]">*</span>
+          {t("groupNameLabel")} <span className="text-[#ef4444]">*</span>
         </label>
         <input
           id="group-title"
@@ -98,7 +105,7 @@ const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) =>
               ? "border-[#ef4444] focus:border-[#ef4444]"
               : "border-[#cbd5e1] focus:border-[#2563eb]"
           }`}
-          placeholder="Enter group name..."
+          placeholder={t("groupNamePlaceholder")}
           {...register("groupTitle")}
         />
         {errorMessage && (
@@ -108,10 +115,14 @@ const GroupForm = ({ groups = [], groupToEdit = null, onClose, onSaveGroup }) =>
 
       <div className="flex justify-end gap-2.5 border-t border-[#f1f5f9] pt-4">
         <Button variant="cancel" onClick={handleCancel}>
-          Cancel
+          {t("cancel")}
         </Button>
-        <Button variant="save" type="submit">
-          {isEditMode ? "Save Changes" : "Create Group"}
+        <Button variant="save" type="submit" disabled={isSaving}>
+          {isSaving
+            ? t("savingProgress")
+            : isEditMode
+              ? t("saveChanges")
+              : t("createGroup")}
         </Button>
       </div>
     </form>

@@ -1,37 +1,62 @@
 import Swal from "sweetalert2";
 
-export const showSuccessAlert = (title, text) => {
+let defaultAlertButtons = {
+  ok: "OK",
+  delete: "Delete",
+  cancel: "Cancel",
+};
+
+export const setSwalButtonLabels = (labels = {}) => {
+  defaultAlertButtons = {
+    ...defaultAlertButtons,
+    ...labels,
+  };
+};
+
+export const showSuccessAlert = (title, text, options = {}) => {
   return Swal.fire({
     title,
     text,
     icon: "success",
-    confirmButtonText: "OK",
+    confirmButtonText: options.confirmButtonText || defaultAlertButtons.ok,
   });
 };
 
-export const showErrorAlert = (title, text) => {
+export const showErrorAlert = (title, text, options = {}) => {
   return Swal.fire({
     title,
     text,
     icon: "error",
-    confirmButtonText: "OK",
+    confirmButtonText: options.confirmButtonText || defaultAlertButtons.ok,
   });
 };
 
-export const showWarningAlert = (title, text) => {
+export const showWarningAlert = (title, text, options = {}) => {
   return Swal.fire({
     title,
     text,
     icon: "warning",
-    confirmButtonText: "OK",
+    confirmButtonText: options.confirmButtonText || defaultAlertButtons.ok,
   });
 };
 
-export const showInforAlert = (title, text) => {
+export const showInforAlert = (title, text, options = {}) => {
   return Swal.fire({
     title,
     text,
     icon: "info",
-    confirmButtonText: "OK",
+    confirmButtonText: options.confirmButtonText || defaultAlertButtons.ok,
+  });
+};
+
+export const showConfirmAlert = (title, text, options = {}) => {
+  return Swal.fire({
+    title,
+    text,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: options.confirmButtonText || defaultAlertButtons.delete,
+    cancelButtonText: options.cancelButtonText || defaultAlertButtons.cancel,
+    confirmButtonColor: "#dc2626",
   });
 };

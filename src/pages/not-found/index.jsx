@@ -3,9 +3,11 @@ import { AlertCircle, LayoutGrid } from "lucide-react";
 
 import { Button } from "../../components";
 import { APP_ROUTES } from "../../constants/navigation";
+import { useTranslation } from "../../context/TodoContext";
 
 const NotFoundPage = () => {
   const navigate = useNavigate();
+  const t = useTranslation();
 
   return (
     <div className="container mx-auto w-full min-w-0 p-4 sm:p-6">
@@ -15,10 +17,10 @@ const NotFoundPage = () => {
         </span>
         <div>
           <h2 className="m-0 text-xl font-bold text-slate-900">
-            Page Not Found
+            {t("pageNotFound")}
           </h2>
           <p className="m-0 mt-1.5 text-sm text-slate-500">
-            The route you visited does not exist in Task_Todo.
+            {t("pageNotFoundDesc")}
           </p>
         </div>
         <div className="pt-2">
@@ -28,7 +30,7 @@ const NotFoundPage = () => {
             onClick={() => navigate(APP_ROUTES.HOME)}
           >
             <LayoutGrid className="w-4 h-4" />
-            Go to All Groups
+            {t("goToAllGroups")}
           </Button>
         </div>
       </div>

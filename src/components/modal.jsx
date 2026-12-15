@@ -1,6 +1,15 @@
 import { useEffect } from "react";
 
-const Modal = ({ isOpen, onClose, title, children }) => {
+import { useTranslation } from "../context/TodoContext";
+
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  maxWidthClass = "max-w-110",
+  children,
+}) => {
+  const t = useTranslation();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -28,7 +37,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl w-full max-w-110 p-6 shadow-[0_10px_25px_rgba(0,0,0,0.15)] flex flex-col gap-4"
+        className={`bg-white rounded-xl w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto p-6 shadow-[0_10px_25px_rgba(0,0,0,0.15)] flex flex-col gap-4`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex justify-between items-center border-b border-[#f1f5f9] pb-3">
@@ -37,7 +46,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
             type="button"
             className="bg-transparent border-0 text-[18px] text-[#94a3b8] hover:text-[#475569] cursor-pointer p-0 leading-none"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t("closeModal")}
           >
             ✕
           </button>

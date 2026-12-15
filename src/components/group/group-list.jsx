@@ -1,3 +1,4 @@
+import { useTranslation } from "../../context/TodoContext";
 import Button from "../button/button";
 import GroupItem from "./group-item";
 
@@ -12,6 +13,7 @@ const GroupList = ({
   onEditTask,
   onOpenAddGroup,
 }) => {
+  const t = useTranslation();
   return (
     <div className="container mx-auto w-full min-w-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 p-3 sm:p-4 lg:p-6 items-stretch overflow-x-hidden">
       {groups.map((group) => (
@@ -31,8 +33,8 @@ const GroupList = ({
       <Button
         type="button"
         variant="add"
-        aria-label="Add Group"
-        title="Add Group"
+        aria-label={t("addGroup")}
+        title={t("addGroup")}
         className="!p-0 w-9 h-9 self-start justify-self-start"
         onClick={() => onOpenAddGroup?.()}
       >

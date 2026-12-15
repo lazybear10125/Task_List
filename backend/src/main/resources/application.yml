@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: task-todo-backend
+  datasource:
+    url: ${APP_DB_URL:jdbc:sqlite:./data/task_todo.db?foreign_keys=on&busy_timeout=5000}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      connection-init-sql: PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:}
+    issuer: ${APP_JWT_ISSUER:task-todo-api}
+    access-expiration-seconds: ${APP_JWT_ACCESS_EXP_SECONDS:900}
+    refresh-expiration-seconds: ${APP_JWT_REFRESH_EXP_SECONDS:604800}
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

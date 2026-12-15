@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 
+import { ROUTE_LABEL_KEYS, ROUTE_SUBTITLE_KEYS } from "../../constants/i18n";
 import { APP_ROUTES, getPageMeta } from "../../constants/navigation";
 import { useTodoContext } from "../../context/TodoContext";
 import Button from "../button/button";
@@ -24,6 +25,7 @@ const Header = () => {
   const {
     groups,
     setGroups,
+    t,
     clearSelectedGroup,
     handleToggleSidebar,
     handleOpenAddTaskModal,
@@ -49,6 +51,12 @@ const Header = () => {
 
   const pageMeta = getPageMeta(location.pathname);
   const PageIcon = pageMeta.icon;
+  const translatedTitle = ROUTE_LABEL_KEYS[location.pathname]
+    ? t(ROUTE_LABEL_KEYS[location.pathname])
+    : pageMeta.title;
+  const translatedSubtitle = ROUTE_SUBTITLE_KEYS[location.pathname]
+    ? t(ROUTE_SUBTITLE_KEYS[location.pathname])
+    : pageMeta.subtitle;
 
   useEffect(() => {
     if (!isQuickMenuOpen) return;
@@ -89,9 +97,9 @@ const Header = () => {
           type="button"
           variant="menu"
           onClick={handleToggleSidebar}
-          aria-label="Toggle sidebar"
-          title="Toggle sidebar"
-          className="!px-2.5 !py-2"
+          aria-label={t("toggleSidebar")}
+          title={t("toggleSidebar")}
+          className="px-2.5! py-2!"
         >
           <Menu className="w-4.5 h-4.5 text-slate-700" />
         </Button>
@@ -100,17 +108,17 @@ const Header = () => {
           type="button"
           onClick={handleNavigateHome}
           className="flex items-center gap-2.5 text-left bg-transparent border-0 p-0 cursor-pointer min-w-0"
-          title="Go to Home (All Groups)"
+          title={t("goToHome")}
         >
           <span className="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
             <PageIcon className="w-4 h-4" />
           </span>
           <div className="min-w-0">
             <h1 className="m-0 text-base sm:text-lg font-bold text-[#0f172a] truncate leading-tight">
-              {pageMeta.title}
+              {translatedTitle}
             </h1>
             <p className="m-0 hidden sm:block text-xs text-slate-500 truncate">
-              {pageMeta.subtitle}
+              {translatedSubtitle}
             </p>
           </div>
         </button>
@@ -126,8 +134,9 @@ const Header = () => {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search tasks or groups..."
-              aria-label="Search tasks or groups"
+              data-search-input="true"
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
               aria-invalid={Boolean(groupTitleError)}
               className={`border rounded-lg pl-8 pr-7 py-2 text-sm outline-none w-44 sm:w-56 transition-colors ${
                 groupTitleError
@@ -140,8 +149,8 @@ const Header = () => {
               <button
                 type="button"
                 onClick={handleClearSearchInput}
-                aria-label="Clear search"
-                title="Clear search"
+                aria-label={t("clearSearch")}
+                title={t("clearSearch")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 bg-transparent border-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -154,20 +163,21 @@ const Header = () => {
             )}
           </div>
 
-          <Button className="flex !px-3" type="submit" variant="search">
+          <Button className="flex px-3!" type="submit" variant="search">
             <Search className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Search</span>
+            <span className="hidden sm:inline">{t("search")}</span>
           </Button>
         </form>
 
         <Button
           type="button"
           variant="add"
-          className="!px-3.5"
+          data-accent-bg="true"
+          className="px-3.5!"
           onClick={() => handleOpenAddTaskModal()}
         >
           <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Add Task</span>
+          <span className="hidden sm:inline">{t("addTask")}</span>
         </Button>
 
         {/* Quick Actions Menu */}
@@ -175,11 +185,11 @@ const Header = () => {
           <Button
             type="button"
             variant="menu"
-            className="!px-2.5 !py-2"
+            className="px-2.5! py-2!"
             onClick={() => setIsQuickMenuOpen((prev) => !prev)}
-            aria-label="Quick actions"
+            aria-label={t("quickActions")}
             aria-expanded={isQuickMenuOpen}
-            title="Quick actions"
+            title={t("quickActions")}
           >
             <MoreHorizontal className="w-4 h-4" />
           </Button>
@@ -199,7 +209,7 @@ const Header = () => {
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer border-0 bg-transparent"
               >
                 <FolderPlus className="w-4 h-4 text-blue-600" />
-                <span>Add Group</span>
+                <span>{t("addGroup")}</span>
               </button>
 
               <button
@@ -212,7 +222,7 @@ const Header = () => {
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer border-0 bg-transparent"
               >
                 <Plus className="w-4 h-4 text-blue-600" />
-                <span>Add Task</span>
+                <span>{t("addTask")}</span>
               </button>
 
               <button
@@ -225,7 +235,7 @@ const Header = () => {
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer border-0 bg-transparent"
               >
                 <LayoutGrid className="w-4 h-4 text-slate-500" />
-                <span>All Groups Board</span>
+                <span>{t("allGroupsBoard")}</span>
               </button>
 
               <div className="my-1 border-t border-slate-100" />
@@ -240,7 +250,7 @@ const Header = () => {
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer border-0 bg-transparent"
               >
                 <RotateCcw className="w-4 h-4 text-slate-500" />
-                <span>Reset Default Groups</span>
+                <span>{t("resetDefaultGroups")}</span>
               </button>
 
               <button
@@ -253,7 +263,7 @@ const Header = () => {
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer border-0 bg-transparent"
               >
                 <Settings className="w-4 h-4 text-slate-500" />
-                <span>Settings</span>
+                <span>{t("settings")}</span>
               </button>
             </div>
           )}
@@ -263,8 +273,8 @@ const Header = () => {
         <button
           type="button"
           onClick={() => navigate(APP_ROUTES.SETTINGS)}
-          aria-label="Profile and Settings"
-          title="Profile & Settings"
+          aria-label={t("profileAndSettings")}
+          title={t("profileAndSettings")}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors"
         >
           <User className="w-4 h-4" />

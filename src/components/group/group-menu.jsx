@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
+import {
+  useOptionalTodoContext,
+  useTranslation,
+} from "../../context/TodoContext";
 import Button from "../button/button";
 
 const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
+  const t = useTranslation();
+  const todoCtx = useOptionalTodoContext();
+  const isDeletingGroup =
+    todoCtx?.isActionPending?.(`todo:deleteGroup:${group.id}`) ?? false;
+  const isUpdatingGroup =
+    todoCtx?.isActionPending?.(`todo:updateGroup:${group.id}`) ?? false;
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -49,8 +59,8 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
     <div ref={menuRef} className="relative inline-block">
       <button
         type="button"
-        title="Group menu"
-        aria-label="Group menu"
+        title={t("groupMenu")}
+        aria-label={t("groupMenu")}
         className="p-1.5 text-[#64748b] hover:text-[#0f172a] hover:bg-[#e2e8f0] rounded-md cursor-pointer transition-colors flex items-center justify-center border-0 bg-transparent"
         onClick={handleToggle}
       >
@@ -69,30 +79,33 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
           {onAddTask && (
             <Button
               variant="add"
-              className="text-xs px-2.5 py-1.5 w-full justify-center"
+              disabled={isDeletingGroup}
+              className="text-xs px-2.5 py-1.5 w-full justify-center disabled:opacity-50"
               onClick={handleAddTask}
             >
-              Add Task
+              {t("addTask")}
             </Button>
           )}
 
           {onEditGroup && (
             <Button
               variant="edit"
-              className="text-xs px-2.5 py-1.5 w-full justify-center"
+              disabled={isDeletingGroup || isUpdatingGroup}
+              className="text-xs px-2.5 py-1.5 w-full justify-center disabled:opacity-50"
               onClick={handleEditGroup}
             >
-              Edit Group
+              {t("editGroup")}
             </Button>
           )}
 
           {onDeleteGroup && (
             <Button
               variant="delete"
-              className="text-xs px-2.5 py-1.5 w-full justify-center"
+              disabled={isDeletingGroup}
+              className="text-xs px-2.5 py-1.5 w-full justify-center disabled:opacity-50"
               onClick={handleDeleteGroup}
             >
-              Delete Group
+              {t("deleteGroup")}
             </Button>
           )}
         </div>

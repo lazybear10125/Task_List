@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+:root {
+  --app-accent: #2563eb;
+  --app-accent-hover: #1d4ed8;
+  --app-accent-soft: #eff6ff;
+}
+
 body {
   margin: 0;
   font-family:
@@ -21,4 +27,117 @@ body {
 *::before,
 *::after {
   box-sizing: inherit;
+}
+
+/* Accent Color Integration across Sidebar, Header, and Primary Controls */
+[data-accent-bg="true"] {
+  background-color: var(--app-accent) !important;
+}
+
+[data-accent-bg="true"]:hover {
+  background-color: var(--app-accent-hover) !important;
+}
+
+[data-accent-active="true"] {
+  background-color: var(--app-accent-soft) !important;
+  color: var(--app-accent) !important;
+}
+
+/* Dark Theme Surface Overrides (Light Mode remains 100% untouched) */
+[data-theme="dark"] body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .bg-\[\#f1f5f9\] {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white\/95,
+[data-theme="dark"] .bg-white\/70,
+[data-theme="dark"] .bg-white\/60 {
+  background-color: #1e293b;
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-50\/70,
+[data-theme="dark"] .bg-slate-50\/60,
+[data-theme="dark"] .bg-\[\#f8fafc\] {
+  background-color: #162032;
+}
+
+[data-theme="dark"] .bg-slate-100 {
+  background-color: #273549;
+}
+
+[data-theme="dark"] .bg-\[\#e2ebf6\] {
+  background-color: #25344d;
+}
+
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-300,
+[data-theme="dark"] .border-\[\#e2e8f0\],
+[data-theme="dark"] .border-\[\#cbd5e1\] {
+  border-color: #334155;
+}
+
+[data-theme="dark"] .border-slate-100,
+[data-theme="dark"] .border-\[\#f1f5f9\] {
+  border-color: #273549;
+}
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-\[\#0f172a\],
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-\[\#1e293b\] {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-\[\#334155\],
+[data-theme="dark"] .text-slate-600,
+[data-theme="dark"] .text-\[\#475569\] {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-\[\#64748b\],
+[data-theme="dark"] .text-slate-400 {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .hover\:bg-slate-100:hover,
+[data-theme="dark"] .hover\:bg-slate-200:hover {
+  background-color: #334155;
+}
+
+[data-theme="dark"] [data-accent-active="true"] {
+  background-color: #1e3a5f !important;
+  color: #93c5fd !important;
+}
+
+[data-theme="dark"] .swal2-popup {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .swal2-title,
+[data-theme="dark"] .swal2-html-container {
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .recharts-default-tooltip {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
 }
