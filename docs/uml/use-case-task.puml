@@ -1,0 +1,45 @@
+@startuml use-case-task
+title Use Case Thành phần - Quản lý Task (Task_Todo Frontend)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam actorStyle awesome
+
+skinparam usecase {
+  BorderColor #059669
+  BackgroundColor #ECFDF5
+  ArrowColor #475569
+  FontColor #0F172A
+}
+
+actor "Người dùng" as User #ECFDF5
+
+rectangle "Module Quản lý Task (Frontend)" #F8FAFC {
+  usecase "Xem danh sách Task" as UC_ViewTasks
+  usecase "Thêm Task mới" as UC_AddTask
+  usecase "Chỉnh sửa Task" as UC_EditTask
+  usecase "Xóa Task" as UC_DeleteTask
+  usecase "Di chuyển Task giữa các Group" as UC_MoveTask
+  usecase "Đánh dấu hoàn thành / khôi phục Task" as UC_ToggleComplete
+  usecase "Ghim / bỏ ghim Task" as UC_TogglePin
+  usecase "Kiểm tra hợp lệ & trùng tên Task" as UC_ValidateTask #F1F5F9
+  usecase "Gắn Tag & Quản lý Subtask" as UC_TagSubtask #F1F5F9
+  usecase "Xác nhận trước khi xóa" as UC_ConfirmDelete #F1F5F9
+}
+
+User --> UC_ViewTasks
+User --> UC_AddTask
+User --> UC_EditTask
+User --> UC_DeleteTask
+User --> UC_MoveTask
+User --> UC_ToggleComplete
+User --> UC_TogglePin
+
+UC_AddTask ..> UC_ValidateTask : <<include>>
+UC_EditTask ..> UC_ValidateTask : <<include>>
+UC_TagSubtask ..> UC_AddTask : <<extend>>
+UC_TagSubtask ..> UC_EditTask : <<extend>>
+UC_ConfirmDelete ..> UC_DeleteTask : <<extend>>\n(khi confirmBeforeDelete = true)
+
+@enduml

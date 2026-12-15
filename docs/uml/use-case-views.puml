@@ -1,0 +1,43 @@
+@startuml use-case-views
+title Use Case Thành phần - Tìm kiếm, Lọc & Views (Task_Todo Frontend)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam actorStyle awesome
+
+skinparam usecase {
+  BorderColor #D97706
+  BackgroundColor #FEF3C7
+  ArrowColor #475569
+  FontColor #0F172A
+}
+
+actor "Người dùng" as User #FEF3C7
+
+rectangle "Module Tìm kiếm, Lọc & Views (Frontend)" #F8FAFC {
+  usecase "Tìm kiếm Group và Task\n(Header / SearchPage)" as UC_Search
+  usecase "Xem Smart List (Inbox, Today, ...)" as UC_SmartList
+  usecase "Tạo & áp dụng Custom Filters" as UC_Filters
+  usecase "Quản lý Tags (Thêm / Sửa / Xóa)" as UC_Tags
+  usecase "Xem Kanban Board" as UC_Kanban #F3E8FF
+  usecase "Xem Calendar & Timeline" as UC_CalendarTimeline #F3E8FF
+  usecase "Xem Ma trận Eisenhower" as UC_Matrix #F3E8FF
+  usecase "Lọc & sắp xếp Task" as UC_FilterSort #F1F5F9
+  usecase "Kéo thả đổi Group / cập nhật ngày" as UC_DragDrop #F1F5F9
+}
+
+User --> UC_Search
+User --> UC_SmartList
+User --> UC_Filters
+User --> UC_Tags
+User --> UC_Kanban
+User --> UC_CalendarTimeline
+User --> UC_Matrix
+
+UC_FilterSort ..> UC_Search : <<extend>>
+UC_SmartList ..> UC_FilterSort : <<include>>
+UC_Kanban ..> UC_DragDrop : <<include>>
+UC_CalendarTimeline ..> UC_DragDrop : <<include>>
+
+@enduml

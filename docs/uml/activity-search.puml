@@ -1,0 +1,51 @@
+@startuml activity-search
+title Activity Diagram - Tìm kiếm & Lọc dữ liệu (Header & SearchPage)
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam activity {
+  BackgroundColor #FEF3C7
+  BorderColor #D97706
+  DiamondBackgroundColor #EFF6FF
+  DiamondBorderColor #2563EB
+  ArrowColor #475569
+}
+
+|Người dùng|
+start
+:Nhập từ khóa vào ô tìm kiếm trên Header\n(hoặc nhấn phím tắt "/" để focus);
+:Nhấn Enter hoặc nút Search;
+
+|useHeaderLogic|
+:Lấy giá trị groupTitle và trim();
+if (Từ khóa rỗng?) then (Có)
+  :Điều hướng về trang chủ (/home);
+  stop
+else (Không rỗng)
+  :Lưu route trước đó vào location.state.from;
+  :Điều hướng tới /search?q=<keyword>;
+endif
+
+|SearchPage & task-selectors|
+:Đọc tham số q từ URLSearchParams;
+:Gọi searchGroupsAndTasks(groups, keyword, tags);
+note right
+  - matchingGroups: lọc group.title chứa keyword
+  - matchingTasks: lọc theo title, description,
+    groupTitle, priority, tag name, statusWords
+end note
+
+:Áp dụng bộ lọc cục bộ trên SearchPage\n(priorityFilter, completionFilter, tagFilter);
+:Gọi filterTasks() và sortTasks(filtered, "default");
+
+if (Có matchingGroups hoặc matchingTasks?) then (Có)
+  :Hiển thị danh sách GroupItem khớp;
+  :Hiển thị danh sách SmartTaskRow khớp;
+  |Người dùng|
+  :Có thể đổi bộ lọc phụ, xóa từ khóa,\nhoặc thao tác trực tiếp trên Group/Task;
+else (Không có kết quả)
+  :Hiển thị Empty State ("No matching results");
+  :Cung cấp nút Clear Keyword / Back;
+endif
+
+stop
+@enduml

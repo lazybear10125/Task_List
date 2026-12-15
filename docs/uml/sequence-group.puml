@@ -1,0 +1,78 @@
+@startuml sequence-group
+title Sequence Diagram - Luồng CRUD Group (Thêm / Sửa / Xóa)
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam sequence {
+  ArrowColor #475569
+  LifeLineBorderColor #64748B
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #EFF6FF
+  ActorBorderColor #2563EB
+  ActorBackgroundColor #EFF6FF
+}
+autonumber
+
+actor "Người dùng" as User
+participant "TodoPage / Sidebar" as Page
+participant "MainLayout & Modal" as Modal
+participant "GroupForm" as Form
+participant "createGroupSchema\n(Zod)" as Schema
+participant "useTodo\n(TodoContext)" as Hook
+participant "useOptimisticState &\nuseMutationTracker" as State
+participant "MemoryRepository.todo" as Repo
+participant "sweetalert2" as Alert
+
+== Thêm / Chỉnh sửa Group ==
+User -> Page : Nhấn "Add group" hoặc "Edit group"
+Page -> Hook : handleOpenAddGroupModal() / handleOpenEditGroupModal(group)
+Hook -> Modal : showGroupModal = true, editGroup = null | group
+Modal -> Form : Render GroupForm(groups, groupToEdit)
+
+User -> Form : Nhập groupTitle và Submit
+Form -> Schema : validate({ groupTitle })
+alt Dữ liệu không hợp lệ (rỗng / >20 ký tự / trùng tên)
+  Schema --> Form : Trả về formErrors
+  Form -> Alert : showInforAlert() hoặc showErrorAlert()
+else Dữ liệu hợp lệ
+  Form -> Hook : onSaveGroup({ id?, title })
+  Hook -> Hook : Kiểm tra rỗng & isDuplicateGroup()
+  Hook -> State : runOptimisticMutation(lockKey, op: addGroup/updateGroup)
+  State -> State : enqueueOptimisticOp() -> cập nhật UI ngay
+  Hook -> Repo : addGroup(title) / updateGroup({ id, title })
+  alt Thành công
+    Repo --> Hook : { groups, group }
+    State -> State : resolveOptimisticOp(opId, res.groups)
+    Hook -> Alert : showSuccessAlert("Group created/updated")
+    Hook --> Form : return true
+    Form -> Modal : reset() & onClose()
+  else Lỗi từ Repository
+    Repo --> Hook : throw Error
+    State -> State : rollbackOptimisticOp(opId)
+    State -> Alert : showErrorAlert(formatUserError)
+    Hook --> Form : return false
+  end
+end
+
+== Xóa Group ==
+User -> Page : Chọn "Delete group" từ GroupMenu
+Page -> Hook : handleDeleteGroup(groupId)
+Hook -> State : Kiểm tra isActionPending("todo:deleteGroup:{id}")
+opt confirmBeforeDelete == true
+  Hook -> Alert : showConfirmAlert()
+  Alert --> Hook : isConfirmed
+end
+alt Đã xác nhận (hoặc không bật confirm)
+  Hook -> State : runOptimisticMutation(op: deleteGroup)
+  State -> State : enqueueOptimisticOp() -> xóa Group khỏi UI
+  Hook -> Repo : deleteGroup(groupId)
+  alt Thành công
+    Repo --> Hook : groups mới
+    State -> State : resolveOptimisticOp(opId, groups)
+    Hook -> Alert : showSuccessAlert("Group deleted")
+  else Lỗi
+    Repo --> Hook : throw Error
+    State -> State : rollbackOptimisticOp(opId)
+    State -> Alert : showErrorAlert(formatUserError)
+  end
+end
+@enduml

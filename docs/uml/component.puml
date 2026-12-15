@@ -1,0 +1,153 @@
+@startuml component
+title Component Diagram - Kiến trúc Frontend Task_Todo (UML 2.x)
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+skinparam component {
+  BorderColor #334155
+  FontColor #0F172A
+  ArrowColor #475569
+}
+
+package "Entry & Routing" #EFF6FF {
+  [main.jsx] #FFFFFF
+  [App.jsx] #FFFFFF
+  [AppRoutes\n(app-router.jsx)] #FFFFFF
+  [TodoProvider\n(TodoContext.jsx)] #FEF3C7
+  [BootstrapGate] #F1F5F9
+
+  [main.jsx] --> [App.jsx]
+  [App.jsx] --> [TodoProvider\n(TodoContext.jsx)]
+  [App.jsx] --> [AppRoutes\n(app-router.jsx)]
+  [TodoProvider\n(TodoContext.jsx)] --> [BootstrapGate]
+}
+
+package "Layout & Navigation" #EFF6FF {
+  [MainLayout] #FFFFFF
+  [Sidebar] #FFFFFF
+  [Header] #FFFFFF
+  [useHeaderLogic] #F3E8FF
+  [Modal] #FFFFFF
+  [GroupForm] #FFFFFF
+  [TaskForm] #FFFFFF
+  [Button] #FFFFFF
+
+  [AppRoutes\n(app-router.jsx)] --> [MainLayout]
+  [MainLayout] --> [Sidebar]
+  [MainLayout] --> [Header]
+  [MainLayout] --> [Modal]
+  [Modal] --> [GroupForm]
+  [Modal] --> [TaskForm]
+  [Header] --> [useHeaderLogic]
+  [Header] --> [Button]
+}
+
+package "Pages" #ECFDF5 {
+  [HomePage / TodoPage] #FFFFFF
+  [SearchPage] #FFFFFF
+  [SmartListPage] #FFFFFF
+  [FiltersPage] #FFFFFF
+  [TagsPage] #FFFFFF
+  [KanbanPage] #FFFFFF
+  [CalendarPage] #FFFFFF
+  [TimelinePage] #FFFFFF
+  [HabitsPage] #FFFFFF
+  [PomodoroPage] #FFFFFF
+  [MatrixPage] #FFFFFF
+  [StatisticsPage] #FFFFFF
+  [SettingsPage] #FFFFFF
+  [NotFoundPage] #FFFFFF
+
+  [MainLayout] --> [HomePage / TodoPage]
+  [MainLayout] --> [SearchPage]
+  [MainLayout] --> [SmartListPage]
+  [MainLayout] --> [FiltersPage]
+  [MainLayout] --> [TagsPage]
+  [MainLayout] --> [KanbanPage]
+  [MainLayout] --> [CalendarPage]
+  [MainLayout] --> [TimelinePage]
+  [MainLayout] --> [HabitsPage]
+  [MainLayout] --> [PomodoroPage]
+  [MainLayout] --> [MatrixPage]
+  [MainLayout] --> [StatisticsPage]
+  [MainLayout] --> [SettingsPage]
+  [MainLayout] --> [NotFoundPage]
+}
+
+package "Domain Components" #ECFDF5 {
+  [GroupList] #FFFFFF
+  [GroupItem] #FFFFFF
+  [GroupMenu] #FFFFFF
+  [TaskList] #FFFFFF
+  [TaskItem] #FFFFFF
+  [SmartTaskRow] #FFFFFF
+  [TaskToolbar] #FFFFFF
+
+  [HomePage / TodoPage] --> [GroupList]
+  [GroupList] --> [GroupItem]
+  [GroupItem] --> [GroupMenu]
+  [GroupItem] --> [TaskList]
+  [TaskList] --> [TaskItem]
+  [SearchPage] --> [GroupItem]
+  [SearchPage] --> [SmartTaskRow]
+  [SmartListPage] --> [SmartTaskRow]
+  [SmartListPage] --> [TaskToolbar]
+  [FiltersPage] --> [SmartTaskRow]
+  [TagsPage] --> [SmartTaskRow]
+  [CalendarPage] --> [SmartTaskRow]
+}
+
+package "Custom Hooks & State Management" #F3E8FF {
+  [useTodo\n(useTodoLogic.jsx)] #FFFFFF
+  [useTagsLogic] #FFFFFF
+  [useFiltersLogic] #FFFFFF
+  [useHabitsLogic] #FFFFFF
+  [usePomodoroLogic] #FFFFFF
+  [useSettingsLogic] #FFFFFF
+  [useKeyboardShortcuts] #FFFFFF
+  [useMutationTracker] #FFFFFF
+  [useOptimisticState] #FFFFFF
+
+  [TodoProvider\n(TodoContext.jsx)] --> [useTodo\n(useTodoLogic.jsx)]
+  [TodoProvider\n(TodoContext.jsx)] --> [useTagsLogic]
+  [TodoProvider\n(TodoContext.jsx)] --> [useFiltersLogic]
+  [TodoProvider\n(TodoContext.jsx)] --> [useHabitsLogic]
+  [TodoProvider\n(TodoContext.jsx)] --> [usePomodoroLogic]
+  [TodoProvider\n(TodoContext.jsx)] --> [useSettingsLogic]
+  [TodoProvider\n(TodoContext.jsx)] --> [useKeyboardShortcuts]
+  [TodoProvider\n(TodoContext.jsx)] --> [useMutationTracker]
+  [useTodo\n(useTodoLogic.jsx)] --> [useOptimisticState]
+  [useTagsLogic] --> [useOptimisticState]
+  [useFiltersLogic] --> [useOptimisticState]
+  [useHabitsLogic] --> [useOptimisticState]
+  [usePomodoroLogic] --> [useOptimisticState]
+  [useSettingsLogic] --> [useOptimisticState]
+}
+
+package "Schema, Utils, Alerts & In-Memory Store" #FEE2E2 {
+  [group-schema.js (Zod)] #FFFFFF
+  [task-schema.js (Zod)] #FFFFFF
+  [task-selectors.js] #FFFFFF
+  [date-utils.js] #FFFFFF
+  [habit-utils.js] #FFFFFF
+  [error-mapper.js] #FFFFFF
+  [sweetalert.js] #FFFFFF
+  [MemoryRepository] #FFFFFF
+
+  [GroupForm] --> [group-schema.js (Zod)]
+  [TaskForm] --> [task-schema.js (Zod)]
+  [useTodo\n(useTodoLogic.jsx)] --> [MemoryRepository]
+  [useTodo\n(useTodoLogic.jsx)] --> [sweetalert.js]
+  [useOptimisticState] --> [error-mapper.js]
+  [useOptimisticState] --> [sweetalert.js]
+  [SearchPage] --> [task-selectors.js]
+  [SmartListPage] --> [task-selectors.js]
+  [KanbanPage] --> [task-selectors.js]
+  [CalendarPage] --> [date-utils.js]
+  [TimelinePage] --> [date-utils.js]
+  [HabitsPage] --> [habit-utils.js]
+}
+
+@enduml

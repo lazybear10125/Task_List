@@ -1,0 +1,40 @@
+@startuml use-case-group
+title Use Case Thành phần - Quản lý Group (Task_Todo Frontend)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam actorStyle awesome
+
+skinparam usecase {
+  BorderColor #2563EB
+  BackgroundColor #EFF6FF
+  ArrowColor #475569
+  FontColor #0F172A
+}
+
+actor "Người dùng" as User #EFF6FF
+
+rectangle "Module Quản lý Group (Frontend)" #F8FAFC {
+  usecase "Xem danh sách Group" as UC_ViewGroups
+  usecase "Thêm Group mới" as UC_AddGroup
+  usecase "Chỉnh sửa Group" as UC_EditGroup
+  usecase "Xóa Group" as UC_DeleteGroup
+  usecase "Khôi phục Group mặc định" as UC_ResetGroups
+  usecase "Chọn & cuộn tới Group từ Sidebar" as UC_SelectGroup
+  usecase "Kiểm tra hợp lệ & trùng tên Group" as UC_ValidateGroup #F1F5F9
+  usecase "Xác nhận trước khi xóa" as UC_ConfirmDelete #F1F5F9
+}
+
+User --> UC_ViewGroups
+User --> UC_AddGroup
+User --> UC_EditGroup
+User --> UC_DeleteGroup
+User --> UC_ResetGroups
+User --> UC_SelectGroup
+
+UC_AddGroup ..> UC_ValidateGroup : <<include>>
+UC_EditGroup ..> UC_ValidateGroup : <<include>>
+UC_ConfirmDelete ..> UC_DeleteGroup : <<extend>>\n(khi confirmBeforeDelete = true)
+
+@enduml

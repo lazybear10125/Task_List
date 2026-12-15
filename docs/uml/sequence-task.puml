@@ -1,0 +1,84 @@
+@startuml sequence-task
+title Sequence Diagram - Luồng CRUD Task & Di chuyển Group
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam sequence {
+  ArrowColor #475569
+  LifeLineBorderColor #64748B
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #ECFDF5
+  ActorBorderColor #059669
+  ActorBackgroundColor #ECFDF5
+}
+autonumber
+
+actor "Người dùng" as User
+participant "TodoPage / SmartList /\nKanban / SearchPage" as Page
+participant "MainLayout & Modal" as Modal
+participant "TaskForm" as Form
+participant "createTaskSchema\n(Zod)" as Schema
+participant "useTodo\n(TodoContext)" as Hook
+participant "useOptimisticState &\nuseMutationTracker" as State
+participant "MemoryRepository.todo" as Repo
+participant "sweetalert2" as Alert
+
+== Thêm / Chỉnh sửa Task ==
+User -> Page : Nhấn "Add task" hoặc "Edit" trên Task
+Page -> Hook : handleOpenAddTaskModal() / handleOpenEditTaskModal(task)
+Hook -> Modal : showTaskModal = true
+Modal -> Form : Render TaskForm(groups, tags, taskToEdit)
+
+User -> Form : Nhập Title, Description, Group, Priority,\nDates, Tags, Subtasks, Options & Submit
+Form -> Schema : validate(formValues)
+alt Validation thất bại
+  Schema --> Form : Trả về errors (inline dưới từng field)
+else Validation thành công
+  Form -> Hook : onSaveTask(taskPayload)
+  Hook -> Hook : Kiểm tra groups.length > 0 & isDuplicateTask()
+  alt Trùng tên hoặc chưa có Group
+    Hook -> Alert : showWarningAlert() / showErrorAlert()
+  else Hợp lệ
+    Hook -> State : runOptimisticMutation(op: addTask/updateTask)
+    State -> State : enqueueOptimisticOp() -> cập nhật UI ngay
+    Hook -> Repo : addTask(newTask) / updateTask(updatedTask)
+    alt Thành công & res.task hợp lệ
+      Repo --> Hook : { groups, task }
+      State -> State : resolveOptimisticOp(opId, res.groups)
+      Hook -> Alert : showSuccessAlert("Task created/updated")
+      Hook -> Modal : handleCloseTaskModal()
+    else Lỗi hoặc res.task không hợp lệ
+      State -> State : rollbackOptimisticOp(opId)
+      Hook -> Alert : showErrorAlert(...)
+    end
+  end
+end
+
+== Di chuyển Task giữa các Group / Đổi trạng thái ==
+User -> Page : Đổi select Group hoặc kéo thả Kanban / bấm Hoàn thành
+Page -> Hook : handleChangeStatus(taskId, newStatus)\nhoặc handleToggleTaskComplete(taskId)
+Hook -> State : runOptimisticMutation(op: moveTaskToGroup / toggleTaskComplete)
+State -> State : enqueueOptimisticOp() -> cập nhật UI ngay
+Hook -> Repo : moveTaskToGroup() / toggleTaskComplete()
+alt Thành công
+  Repo --> Hook : groups mới
+  State -> State : resolveOptimisticOp(opId, groups)
+else Lỗi
+  Repo --> Hook : throw Error
+  State -> State : rollbackOptimisticOp(opId)
+  State -> Alert : showErrorAlert(formatUserError)
+end
+
+== Xóa Task ==
+User -> Page : Nhấn "Delete" trên TaskItem / SmartTaskRow
+Page -> Hook : handleDeleteTask(taskId)
+opt confirmBeforeDelete == true
+  Hook -> Alert : showConfirmAlert()
+  Alert --> Hook : isConfirmed
+end
+Hook -> State : runOptimisticMutation(op: deleteTask, isDelete: true)
+State -> State : enqueueOptimisticOp()
+Hook -> Repo : deleteTask(taskId)
+Repo --> Hook : groups mới
+State -> State : resolveOptimisticOp(opId, groups)
+Hook -> Alert : showSuccessAlert("Task deleted")
+@enduml

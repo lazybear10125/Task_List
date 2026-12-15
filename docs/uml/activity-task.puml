@@ -1,0 +1,94 @@
+@startuml activity-task
+title Activity Diagram - Quản lý Task & Thay đổi trạng thái Task
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam activity {
+  BackgroundColor #ECFDF5
+  BorderColor #059669
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+  ArrowColor #475569
+}
+
+|Người dùng|
+start
+:Chọn thao tác Task;
+
+if (Loại thao tác?) then (Thêm / Sửa Task)
+  :Mở TaskModal với TaskForm;
+  :Nhập / sửa thông tin:\nTitle*, Description*, Group, Priority,\nStart/Due Date, Tags, Subtasks, Options;
+  :Nhấn Lưu / Tạo Task;
+
+  |TaskForm & createTaskSchema|
+  :Kiểm tra Zod schema;
+  if (Title/Description rỗng hoặc quá dài\nhoặc ngày không hợp lệ / due < start?) then (Có lỗi)
+    :Hiển thị thông báo lỗi inline dưới từng field;
+    stop
+  elseif (Trùng tên Task?\nnormalizeText) then (Có)
+    :Hiển thị lỗi inline trên field title;
+    stop
+  else (Hợp lệ)
+  endif
+
+  |useTodo & MemoryRepository|
+  if (groups.length == 0 khi thêm mới?) then (Có)
+    :Hiển thị SweetAlert Error ("No groups");
+    stop
+  else (Không)
+  endif
+  :Kiểm tra trùng tên lần 2 trong useTodo;
+  :Áp dụng Optimistic addTask / updateTask;
+  :Gọi repository.addTask / updateTask;
+  if (Kết quả hợp lệ & thành công?) then (Có)
+    :Cập nhật groups state;
+    :Hiển thị SweetAlert Success;
+    :Đóng TaskModal;
+  else (Thất bại)
+    :Rollback Optimistic State;
+    :Hiển thị SweetAlert Error;
+  endif
+
+elseif (Chuyển Group / Thay đổi trạng thái) then (Chuyển Group)
+  :Chọn Group mới ở dropdown\nhoặc kéo thả trên Kanban;
+  |useTodo & MemoryRepository|
+  :Áp dụng Optimistic moveTaskToGroup;
+  :Gọi repository.moveTaskToGroup(taskId, newStatus);
+  if (Thành công?) then (Có)
+    :Xác nhận state mới;
+  else (Lỗi)
+    :Rollback về Group cũ & báo lỗi;
+  endif
+
+elseif (Đánh dấu hoàn thành) then (Toggle Complete)
+  :Nhấn checkbox hoàn thành / Restore;
+  |useTodo & MemoryRepository|
+  :Áp dụng Optimistic toggleTaskComplete\n(cập nhật completed & completedAt);
+  :Gọi repository.toggleTaskComplete(taskId);
+  if (Thành công?) then (Có)
+    :Xác nhận state mới;
+  else (Lỗi)
+    :Rollback & báo lỗi;
+  endif
+
+else (Xóa Task)
+  :Nhấn nút Delete trên TaskItem / SmartTaskRow;
+  |useTodo & MemoryRepository|
+  if (confirmBeforeDelete == true?) then (Có)
+    :Hiển thị SweetAlert Confirm;
+    if (Xác nhận?) then (Hủy)
+      stop
+    else (Đồng ý)
+    endif
+  else (Không)
+  endif
+  :Áp dụng Optimistic deleteTask;
+  :Gọi repository.deleteTask(taskId);
+  if (Thành công?) then (Có)
+    :Xác nhận state & SweetAlert Success;
+  else (Lỗi)
+    :Rollback & hiển thị Error;
+  endif
+endif
+
+stop
+@enduml

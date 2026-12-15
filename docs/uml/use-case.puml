@@ -1,0 +1,36 @@
+@startuml use-case
+title Use Case Diagram - Tổng quan hệ thống (Task_Todo Frontend)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam actorStyle awesome
+
+skinparam usecase {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+  ArrowColor #475569
+  FontColor #0F172A
+}
+
+actor "Người dùng" as User #EFF6FF
+
+rectangle "Task_Todo Frontend (React SPA)" #F8FAFC {
+  usecase "Quản lý Group" as UC_Group #EFF6FF
+  usecase "Quản lý Task" as UC_Task #ECFDF5
+  usecase "Tìm kiếm & Lọc dữ liệu" as UC_Search #FEF3C7
+  usecase "Quản lý Tags & Custom Filters" as UC_TagsFilters #FEF3C7
+  usecase "Xem lịch & Bảng trực quan" as UC_Views #F3E8FF
+  usecase "Theo dõi năng suất & Thống kê" as UC_Productivity #F3E8FF
+  usecase "Cấu hình hệ thống & Phím tắt" as UC_Settings #F1F5F9
+}
+
+User --> UC_Group
+User --> UC_Task
+User --> UC_Search
+User --> UC_TagsFilters
+User --> UC_Views
+User --> UC_Productivity
+User --> UC_Settings
+
+@enduml

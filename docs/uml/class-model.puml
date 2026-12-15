@@ -1,0 +1,88 @@
+@startuml class-model
+title Data Model Diagram - Cấu trúc thực thể dữ liệu Frontend (UML 2.x)
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 8
+hide methods
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  HeaderBackgroundColor #EFF6FF
+  FontColor #0F172A
+  ArrowColor #475569
+}
+
+class Group #EFF6FF {
+  +id: string | number
+  +type: string
+  +title: string (max 20)
+  +tasks: Task[]
+}
+
+class Task #ECFDF5 {
+  +id: string | number
+  +title: string (1..20)
+  +description: string (1..50)
+  +status: string | number
+  +priority: "none" | "low" | "medium" | "high"
+  +startDate: string (YYYY-MM-DD)
+  +dueDate: string (YYYY-MM-DD)
+  +tagIds: (string | number)[]
+  +subtasks: Subtask[]
+  +pinned: boolean
+  +completed: boolean
+  +completedAt: string | null
+  +inInbox: boolean
+  +isImportant: boolean
+  +isUrgent: boolean
+}
+
+class Subtask #F8FAFC {
+  +id: string | number
+  +title: string (1..60)
+  +completed: boolean
+}
+
+class Tag #FEF3C7 {
+  +id: string | number
+  +name: string
+  +color: string (Hex)
+}
+
+class CustomFilter #F3E8FF {
+  +id: string | number
+  +name: string
+  +conditions: TaskFilterConditions
+}
+
+class Habit #F3E8FF {
+  +id: string | number
+  +name: string
+  +description: string
+  +goal: string
+  +frequency: "daily" | "custom"
+  +daysOfWeek: number[]
+  +color: string (Hex)
+  +createdAt: string
+  +completedDates: string[]
+}
+
+class Settings #F1F5F9 {
+  +appName: string
+  +language: "en" | "vi"
+  +dateFormat: string
+  +weekStartsOn: number
+  +confirmBeforeDelete: boolean
+  +themeMode: "light" | "dark" | "system"
+  +accentColor: string
+  +defaultPriority: string
+  +showCompletedTasks: boolean
+  +shortcutsEnabled: boolean
+}
+
+Group "1" *-- "0..*" Task : chứa (status = group.id)
+Task "1" *-- "0..*" Subtask : gồm
+Task "0..*" o-- "0..*" Tag : gắn qua tagIds
+
+@enduml

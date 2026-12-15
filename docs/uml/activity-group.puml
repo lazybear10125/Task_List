@@ -1,0 +1,83 @@
+@startuml activity-group
+title Activity Diagram - Quản lý Group (Thêm / Sửa / Xóa)
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam activity {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+  ArrowColor #475569
+}
+
+|Người dùng|
+start
+:Chọn thao tác Quản lý Group;
+
+if (Loại thao tác?) then (Thêm / Sửa Group)
+  :Mở GroupModal với GroupForm;
+  if (Chế độ?) then (Thêm mới)
+    :Nhập tên Group (groupTitle);
+  else (Chỉnh sửa)
+    :Hiển thị tên Group hiện tại và chỉnh sửa;
+  endif
+  :Nhấn nút Lưu / Tạo Group;
+
+  |GroupForm & Schema (Zod)|
+  :Trim và kiểm tra createGroupSchema;
+  if (Tên rỗng?) then (Có)
+    :Hiển thị SweetAlert Info\n("Group name required");
+    stop
+  elseif (Vượt quá 20 ký tự?) then (Có)
+    :Hiển thị lỗi inline & SweetAlert Error;
+    stop
+  elseif (Trùng tên Group khác?\nnormalizeText) then (Có)
+    :Hiển thị SweetAlert Error\n("Group already exists");
+    stop
+  else (Hợp lệ)
+  endif
+
+  |useTodo & MemoryRepository|
+  :Kiểm tra lockKey\n(todo:addGroup / todo:updateGroup:{id});
+  if (Đang có mutation trùng?) then (Có)
+    :Bỏ qua thao tác;
+    stop
+  else (Không)
+    :Áp dụng Optimistic UI Update;
+    :Gọi repository.addGroup / updateGroup;
+    if (Thành công?) then (Có)
+      :Xác nhận state từ repository;
+      :Hiển thị SweetAlert Success;
+      :Đóng GroupModal & reset form;
+    else (Lỗi)
+      :Rollback Optimistic State;
+      :Hiển thị SweetAlert Error (formatUserError);
+    endif
+  endif
+
+else (Xóa Group)
+  :Chọn "Delete group" từ GroupMenu;
+  |useTodo & MemoryRepository|
+  if (Đang xóa Group này?) then (Có)
+    stop
+  else (Không)
+    if (settings.confirmBeforeDelete == true?) then (Có)
+      :Hiển thị SweetAlert Confirm;
+      if (Người dùng xác nhận?) then (Hủy)
+        stop
+      else (Xác nhận)
+      endif
+    else (Không)
+    endif
+    :Áp dụng Optimistic deleteGroup;
+    :Gọi repository.deleteGroup(groupId);
+    if (Thành công?) then (Có)
+      :Xác nhận state & hiển thị SweetAlert Success;
+    else (Lỗi)
+      :Rollback Optimistic State & hiển thị Error;
+    endif
+  endif
+endif
+
+stop
+@enduml
