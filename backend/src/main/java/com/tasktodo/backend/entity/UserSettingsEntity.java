@@ -39,7 +39,7 @@ public class UserSettingsEntity {
   private Integer weekStartsOn = 1;
 
   @Column(name = "confirm_before_delete", nullable = false)
-  private boolean confirmBeforeDelete = false;
+  private boolean confirmBeforeDelete = true;
 
   @Column(name = "theme_mode", length = 10, nullable = false)
   private String themeMode = "light";

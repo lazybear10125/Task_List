@@ -64,9 +64,7 @@ export const applyTodoOptimisticOp = (groups, op) => {
     }
 
     case "deleteGroup":
-      return groups.filter(
-        (group) => String(group.id) !== String(op.groupId),
-      );
+      return groups.filter((group) => String(group.id) !== String(op.groupId));
 
     case "resetGroups":
       return cloneGroupsSnapshot(defaultGroups);
@@ -150,9 +148,7 @@ export const applyTodoOptimisticOp = (groups, op) => {
 
         return {
           ...group,
-          tasks: isTargetGroup
-            ? [...otherTasks, normalizedUpdate]
-            : otherTasks,
+          tasks: isTargetGroup ? [...otherTasks, normalizedUpdate] : otherTasks,
         };
       });
     }
@@ -304,7 +300,7 @@ export const applyTodoOptimisticOp = (groups, op) => {
 
 export const useTodo = ({
   defaultPriority = "none",
-  confirmBeforeDelete = false,
+  confirmBeforeDelete = true,
   t = defaultT,
   repository = getRepositories().todo,
   mutationTracker,

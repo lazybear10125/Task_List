@@ -62,7 +62,7 @@ export const DEFAULT_SETTINGS = {
   language: "en",
   dateFormat: "MMM D, YYYY",
   weekStartsOn: 1,
-  confirmBeforeDelete: false,
+  confirmBeforeDelete: true,
   themeMode: "light",
   accentColor: "#2563eb",
   defaultPriority: "none",
